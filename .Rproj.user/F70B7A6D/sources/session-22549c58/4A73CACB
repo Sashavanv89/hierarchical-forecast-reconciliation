@@ -1,0 +1,27 @@
+{
+    "id": "4A73CACB",
+    "path": "~/Documents/hierarchical-forecast-reconciliation/03_metrics_and_plots.R",
+    "project_path": null,
+    "type": "r_source",
+    "hash": "1541213309",
+    "contents": "",
+    "dirty": false,
+    "created": 1797890847883.0,
+    "source_on_save": false,
+    "relative_order": 3,
+    "properties": {
+        "tempName": "Untitled1",
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "256,30",
+        "scrollLine": "204"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1797891748,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1797891748331,
+    "read_only": false,
+    "read_only_alternatives": []
+}

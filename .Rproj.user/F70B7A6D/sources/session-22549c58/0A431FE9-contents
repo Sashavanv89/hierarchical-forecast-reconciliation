@@ -1,0 +1,73 @@
+---
+title: "Hierarchical Forecast Reconciliation"
+subtitle: "Eliminating Budget Tie-Out Gaps with Minimum Trace (MinT) Shrinkage"
+author: "Alexander Van Voorhis, MBA, MS Data Analytics"
+date: "December 2026"
+format:
+  beamer:
+    aspectratio: 169
+    theme: Madrid
+    colortheme: dolphin
+    fonttheme: professionalfonts
+    slide-level: 2
+    pdf-engine: pdflatex
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(tidyverse)
+library(knitr)
+
+acc_tbl <- read_csv("../artifacts/level_accuracy_summary.csv", show_col_types = FALSE) %>%
+  filter(h == "All (1,3,6,12)") %>%
+  select(Level = level, Method = method_label, `MAPE (%)` = mape, `RMSE ($K)` = rmse, `MPE (%)` = mpe)
+
+coh_tbl <- read_csv("../artifacts/coherence_check.csv", show_col_types = FALSE)
+base_max <- coh_tbl %>% filter(method == "base") %>% pull(max_total_region_gap_k)
+base_avg <- coh_tbl %>% filter(method == "base") %>% pull(mean_total_region_gap_k)
+```
+
+## Executive Summary: The Siloed Forecasting Problem
+
+- **The FP&A Bottleneck:** Forecasting Total, Regional, and Product-Line budgets independently creates reconciliation gaps—divisions do not add up to the consolidated plan.
+- **Empirical Evidence:** Across 36 causal walk-forward origins (23,790 scored forecasts), un-reconciled Base ETS models missed Total-vs-Region tie-out by up to **\$`r round(base_max, 0)`K/month** (avg. **\$`r round(base_avg, 1)`K**).
+- **The Solution (`MinT` Shrinkage):** Minimum Trace optimal reconciliation combines forecasts across all hierarchy levels using shrunk error-covariance weights:
+  - Guarantees **\$0.00** tie-out across every level and close cycle.
+  - Achieves the **lowest MAPE** at both Region (**3.02%**) and Product (**4.80%**) levels.
+  - Stays within **5 bps** of Base at the Consolidated Total (**1.90%** vs. **1.85%**).
+
+## 3-Level B2B Hierarchy & Localized Demand Shock
+
+![](../artifacts/fig1_hierarchy_overview.png){width=84% fig-align="center"}
+
+## Out-of-Sample Accuracy Across Hierarchy Levels
+
+![](../artifacts/fig2_mape_by_level.png){width=95% fig-align="center"}
+
+## Monthly Budget Tie-Out Gap: Siloed Base vs. MinT
+
+![](../artifacts/fig3_reconciliation_gap.png){width=84% fig-align="center"}
+
+## Multi-Level Accuracy & Coherence Scorecard
+
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+
+```{r scorecard}
+acc_tbl %>%
+  mutate(
+    Coherence = if_else(Method == "Base (Siloed)", "Fails (up to $559K gap)", "Exact ($0.00)")
+  ) %>%
+  kable(booktabs = TRUE, align = c("l", "l", "r", "r", "r", "l"))
+```
+
+\vspace{0.15cm}
+\tiny
+*Note: Evaluated across 36 strictly causal expanding-window origins (2024–2026) at horizons $h \in \{1, 3, 6, 12\}$. Top-Down fails at Product level (7.68% MAPE) during localized shocks; Bottom-Up compounds noise at Total (2.11% MAPE).*
+
+## FY2027 Coherent 12-Month Budget Roll-Up (MinT)
+
+![](../artifacts/fig4_12m_budget_rollup.png){width=84% fig-align="center"}
